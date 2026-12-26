@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GitHub Copilot JetBrains Guide 2026 — Jitendra Sharma</title>
+  <meta name="description" content="Complete Hinglish setup, usage, Q&A and troubleshooting guide for GitHub Copilot for JetBrains (Dec 24, 2026 update): Cron Automations, Continue in Chat, MCP Elicitation & Assisted Approvals GA." />
+  <style>
+    @font-face {
+      font-family: "Jost";
+      src: url("public/fonts/Jost.ttf") format("truetype");
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "JetBrains Mono";
+      src: url("public/fonts/JetBrainsMono.ttf") format("truetype");
+      font-weight: 100 800;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --bg: #F5F7FB;
+      --card: #FFFFFF;
+      --ink: #0E1117;
+      --body: #2C3442;
+      --muted: #5B6472;
+      --blue: #0A84FF;
+      --blue-soft: rgba(10, 132, 255, 0.10);
+      --indigo: #4F46E5;
+      --indigo-soft: rgba(79, 70, 229, 0.10);
+      --green: #30D158;
+      --green-text: #15803D;
+      --green-soft: rgba(48, 209, 88, 0.14);
+      --red: #FF453A;
+      --red-soft: rgba(255, 69, 58, 0.10);
+      --amber: #B45309;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --border: rgba(14, 17, 23, 0.085);
+      --slate: #0F172A;
+      --shadow: 0 22px 46px -26px rgba(10, 20, 45, 0.18), 0 8px 18px -12px rgba(10, 20, 45, 0.07);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Jost", system-ui, -apple-system, sans-serif;
+      font-size: 16px;
+      line-height: 1.58;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Ambient Orbs */
+    .ambient {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .blob-blue {
+      position: absolute;
+      width: 780px; height: 780px;
+      top: -260px; left: -220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(199, 220, 255, 0.78) 0%, rgba(245, 247, 251, 0) 68%);
+    }
+    .blob-mint {
+      position: absolute;
+      width: 720px; height: 720px;
+      bottom: -240px; right: -200px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(209, 250, 229, 0.78) 0%, rgba(245, 247, 251, 0) 68%);
+    }
+
+    /* Top Gradient Bar */
+    .top-bar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #0A84FF 0%, #4F46E5 62%, #30D158 100%);
+      z-index: 60;
+    }
+
+    /* Sticky Frosted Header */
+    .site-header {
+      position: sticky;
+      top: 4px;
+      z-index: 50;
+      background: rgba(245, 247, 251, 0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-dot {
+      width: 11px; height: 11px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--blue), var(--indigo));
+      box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.16);
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .author-pill {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .btn-pdf {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--blue);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 999px;
+      box-shadow: 0 8px 20px -8px rgba(10, 132, 255, 0.65);
+      white-space: nowrap;
+      transition: transform 0.15s ease;
+    }
+    .btn-pdf:hover { transform: translateY(-1px); }
+
+    /* Container */
+    .wrap {
+      position: relative;
+      z-index: 2;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 24px 18px 56px;
+    }
+
+    /* Quick Nav Chips */
+    .quick-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      padding: 2px 2px 14px;
+      margin-bottom: 6px;
+    }
+    .nav-chip {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--body);
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+    .nav-chip:hover { border-color: var(--blue); color: var(--blue); }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #FFFFFF 0%, #EEF4FF 65%, #EBFDF3 100%);
+      border: 1.5px solid var(--border);
+      border-radius: 26px;
+      padding: 34px 30px 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 26px;
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green-text);
+    }
+    .pill.blue { background: var(--blue-soft); color: var(--blue); }
+    .pill.blue-solid { background: var(--blue); color: #FFFFFF; }
+    .pill.indigo { background: var(--indigo-soft); color: var(--indigo); }
+    .pill.amber { background: var(--amber-soft); color: var(--amber); }
+    .pill.slate { background: rgba(15, 23, 42, 0.06); color: var(--ink); text-transform: none; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+
+    h1 {
+      font-size: clamp(28px, 5vw, 44px);
+      font-weight: 800;
+      line-height: 1.06;
+      letter-spacing: -0.038em;
+      color: var(--ink);
+      margin-bottom: 12px;
+    }
+    h1 span { color: var(--blue); }
+    .hero-sub { font-size: 16.5px; color: var(--muted); max-width: 720px; margin-bottom: 20px; }
+    .hero-sub strong { color: var(--ink); }
+
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #FFFFFF;
+      color: var(--ink);
+      border: 1.2px solid var(--border);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 9px 18px;
+      border-radius: 999px;
+    }
+    .btn-lg { padding: 10px 20px; font-size: 14px; }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .meta-box {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 13px;
+    }
+    .meta-label { font-family: "JetBrains Mono", monospace; font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .meta-val { font-size: 14px; font-weight: 800; color: var(--ink); margin-top: 2px; }
+
+    /* Sections */
+    section { scroll-margin-top: 76px; margin-bottom: 30px; }
+    .sec-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .sec-num {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      font-weight: 800;
+      color: #FFFFFF;
+      background: var(--blue);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+    .sec-num.indigo { background: var(--indigo); }
+    .sec-num.green { background: var(--green-text); }
+    .sec-num.red { background: var(--red); }
+    .sec-num.dark { background: var(--ink); }
+    h2 { font-size: clamp(20px, 3vw, 25px); font-weight: 800; letter-spacing: -0.025em; color: var(--ink); }
+    h3 { font-size: 16px; font-weight: 800; color: var(--ink); margin-bottom: 8px; }
+
+    .card {
+      background: var(--card);
+      border: 1.2px solid var(--border);
+      border-radius: 20px;
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .flow-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px; }
+    .step-box { background: #F8FAFC; border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+    .step-idx { font-family: "JetBrains Mono", monospace; font-size: 10.5px; font-weight: 800; color: var(--blue); margin-bottom: 3px; }
+    .step-title { font-size: 14px; font-weight: 800; color: var(--ink); margin-bottom: 3px; }
+    .step-desc { font-size: 13px; color: var(--muted); line-height: 1.42; }
+
+    p { color: var(--body); margin-bottom: 10px; font-size: 15px; }
+    p:last-child { margin-bottom: 0; }
+    ul, ol { padding-left: 20px; margin: 6px 0; }
+    li { color: var(--body); font-size: 14.5px; margin-bottom: 6px; }
+
+    code {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 13px;
+      background: rgba(10, 132, 255, 0.09);
+      color: #005EC4;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .copy-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .copy-btn {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--blue);
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: var(--blue-soft); }
+
+    .code-block {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 13px;
+      line-height: 1.55;
+      background: var(--slate);
+      color: #E2E8F0;
+      padding: 16px 18px;
+      border-radius: 14px;
+      margin: 12px 0;
+      overflow-x: auto;
+    }
+    .code-block .hl { color: #7DD3FC; font-weight: 700; }
+    .code-block .ok { color: #86EFAC; font-weight: 700; }
+    .code-block .cm { color: #94A3B8; }
+
+    /* Responsive Table */
+    .table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; min-width: 580px; font-size: 14px; }
+    th {
+      text-align: left;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 10px 12px;
+      background: #F1F5F9;
+      border-bottom: 1.5px solid var(--border);
+    }
+    td {
+      padding: 11px 12px;
+      border-bottom: 1px solid rgba(14, 17, 23, 0.06);
+      vertical-align: top;
+      color: var(--body);
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* Callouts */
+    .callout {
+      border-radius: 14px;
+      padding: 13px 16px;
+      margin-top: 12px;
+      font-size: 14px;
+      border: 1px solid transparent;
+    }
+    .callout.tip { background: var(--blue-soft); border-color: rgba(10, 132, 255, 0.22); color: #0C4A6E; }
+    .callout.warn { background: var(--amber-soft); border-color: rgba(245, 158, 11, 0.30); color: #78350F; }
+    .callout.good { background: var(--green-soft); border-color: rgba(48, 209, 88, 0.30); color: #14532D; }
+
+    /* Compare Boxes */
+    .compare-bad { background: #FEF2F2; border: 1px solid rgba(255, 69, 58, 0.22); border-radius: 14px; padding: 14px 16px; }
+    .compare-good { background: #F0FDF4; border: 1px solid rgba(48, 209, 88, 0.3); border-radius: 14px; padding: 14px 16px; }
+
+    /* Action Preview */
+    .btn-preview { background: #F8FAFC; border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    .btn-chip { display: inline-block; font-size: 13px; font-weight: 800; padding: 5px 12px; border-radius: 8px; margin-bottom: 8px; }
+    .btn-chip.approve { background: var(--blue); color: #FFF; }
+    .btn-chip.comment { background: #E2E8F0; color: var(--ink); }
+    .btn-chip.copy { background: var(--indigo-soft); color: var(--indigo); }
+
+    /* Q&A Cards */
+    .qa-card {
+      background: #FFFFFF;
+      border: 1.2px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      box-shadow: 0 12px 24px -20px rgba(10, 20, 45, 0.2);
+    }
+    .qa-tag {
+      display: inline-block;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+    .qa-tag.green { background: var(--green-soft); color: var(--green-text); }
+    .qa-tag.indigo { background: var(--indigo-soft); color: var(--indigo); }
+    .qa-tag.amber { background: var(--amber-soft); color: var(--amber); }
+    .faq-q { font-size: 15.5px; font-weight: 800; color: var(--ink); margin-bottom: 8px; line-height: 1.3; }
+    .faq-a { background: #F8FAFC; border-left: 3px solid var(--blue); border-radius: 8px; padding: 10px 12px; font-size: 14px; color: var(--body); }
+
+    /* Interactive Checklist */
+    .check-list { display: flex; flex-direction: column; gap: 10px; }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .check-item input {
+      width: 19px; height: 19px;
+      accent-color: var(--blue);
+      margin-top: 2px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .check-item.done { background: var(--green-soft); border-color: rgba(48, 209, 88, 0.35); }
+    .check-item.done span { text-decoration: line-through; color: var(--green-text); }
+
+    /* Glossary */
+    .gloss-item {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px;
+    }
+    .gloss-item strong { color: var(--indigo); }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+      margin-top: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .footer-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink);
+      font-weight: 700;
+      text-decoration: none;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border);
+    }
+    .link-pill {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--blue);
+      background: rgba(10, 132, 255, 0.11);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .footer-right { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--body); }
+
+    /* Mobile Responsive Breakpoints */
+    @media (max-width: 780px) {
+      .meta-grid, .flow-4 { grid-template-columns: repeat(2, 1fr); }
+      .quick-nav { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
+      .quick-nav::-webkit-scrollbar { display: none; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .author-pill { display: none; }
+      .hero { padding: 24px 20px 22px; border-radius: 22px; }
+      .card { padding: 16px 16px; border-radius: 18px; }
+      .brand-title { font-size: 13.5px; }
+      .btn-pdf { font-size: 12px; padding: 6px 11px; }
+    }
+    @media (max-width: 440px) {
+      .meta-grid { grid-template-columns: 1fr 1fr; }
+      .flow-4 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar"></div>
+  <div class="ambient">
+    <div class="blob-blue"></div>
+    <div class="blob-mint"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span class="brand-title">GitHub Copilot JetBrains Guide 2026</span>
+      </div>
+      <div class="header-actions">
+        <span class="author-pill">Jitendra Sharma</span>
+        <a class="btn-pdf" href="GitHub-Copilot-JetBrains-Guide-2026.pdf" download>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          PDF
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <nav class="quick-nav" aria-label="Jump to section">
+      <a class="nav-chip" href="#summary">Summary</a>
+      <a class="nav-chip" href="#setup">Setup</a>
+      <a class="nav-chip" href="#cron">01 · Cron Triggers</a>
+      <a class="nav-chip" href="#handoff">02 · Continue in Chat</a>
+      <a class="nav-chip" href="#mcp">03 · MCP Forms</a>
+      <a class="nav-chip" href="#approvals">04 · Assisted Approvals</a>
+      <a class="nav-chip" href="#qa">Q&amp;A</a>
+      <a class="nav-chip" href="#fixes">Issues &amp; Fixes</a>
+      <a class="nav-chip" href="#glossary">Glossary</a>
+    </nav>
+
+    <!-- HERO -->
+    <div class="hero">
+      <div class="badges">
+        <span class="pill blue-solid">Free Guide</span>
+        <span class="pill"><span class="dot"></span> Official Dec 24, 2026 Release</span>
+        <span class="pill slate">Hinglish · Mobile Friendly</span>
+      </div>
+      <h1>GitHub Copilot for <span>JetBrains</span><br />Complete Setup &amp; Usage Guide</h1>
+      <p class="hero-sub">
+        Aapke liye complete beginner-to-pro guide: jaaniye kaise <strong>Cron Automations</strong>, <strong>Continue in Chat</strong>,
+        <strong>MCP Elicitation Forms</strong>, <strong>Assisted Approvals (GA)</strong>, aur <strong>Remote/Proxy controls</strong> kaam karte hain — step-by-step setup, FAQs aur instant fixes ke saath!
+      </p>
+      <div class="hero-cta-row">
+        <a class="btn-pdf btn-lg" href="GitHub-Copilot-JetBrains-Guide-2026.pdf" download>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download 6-Page PDF
+        </a>
+        <a class="btn-ghost" href="#fixes">Jump to Issues &amp; Fixes ↓</a>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box">
+          <div class="meta-label">Release Date</div>
+          <div class="meta-val">Dec 24, 2026</div>
+        </div>
+        <div class="meta-box">
+          <div class="meta-label">Supported IDEs</div>
+          <div class="meta-val">IntelliJ · PyCharm</div>
+        </div>
+        <div class="meta-box">
+          <div class="meta-label">Key Upgrade</div>
+          <div class="meta-val">Cron + MCP + GA</div>
+        </div>
+        <div class="meta-box">
+          <div class="meta-label">Curated By</div>
+          <div class="meta-val">Jitendra Sharma</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUMMARY -->
+    <section id="summary">
+      <div class="sec-head">
+        <span class="sec-num dark">START</span>
+        <h2>Quick Summary — Is Update Mein Kya-Kya Naya Hai?</h2>
+      </div>
+      <div class="card">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:27%;">Feature</th>
+                <th style="width:14%;">Status</th>
+                <th>Aapke Liye Kya Fayda Hai</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Automations Cron Triggers</strong></td>
+                <td><span class="pill blue">Preview</span></td>
+                <td>Cron expression se AI coding tasks fix time pe automatically run karein — aur active run ko Run Details se turant Stop bhi karein.</td>
+              </tr>
+              <tr>
+                <td><strong>Continue in Chat (Inline Handoff)</strong></td>
+                <td><span class="pill">Available</span></td>
+                <td>Quick inline edit se seedha full Copilot Chat mein shift ho jayein — <strong>unaccepted code changes</strong> aur chat history bina loss hue.</td>
+              </tr>
+              <tr>
+                <td><strong>MCP Elicitation Support</strong></td>
+                <td><span class="pill">Available</span></td>
+                <td>MCP servers ab tool call ke beech mein hi chat ke andar interactive <strong>form ya browser link</strong> se aapse input maang sakte hain.</td>
+              </tr>
+              <tr>
+                <td><strong>Assisted Approvals</strong></td>
+                <td><span class="pill">GA ✓</span></td>
+                <td>Low-risk tool calls background model se auto-evaluate hote hain; risky actions ke liye approval prompt aata rahega.</td>
+              </tr>
+              <tr>
+                <td><strong>Comment &amp; Copy Command</strong></td>
+                <td><span class="pill">Available</span></td>
+                <td>Agent ke tool request ko decline karte waqt <strong>Comment</strong> de sakte hain, ya <strong>Copy Command</strong> karke khud terminal mein check kar sakte hain.</td>
+              </tr>
+              <tr>
+                <td><strong>Bi-Directional Remote Sessions</strong></td>
+                <td><span class="pill amber">Setting</span></td>
+                <td>Connected remote environment mein sessions open karein, ya doosre Copilot clients ko apni machine par session start karne dein.</td>
+              </tr>
+              <tr>
+                <td><strong>No Proxy For (Network)</strong></td>
+                <td><span class="pill amber">Setting</span></td>
+                <td>Corporate HTTP proxy bypass karke internal hosts ya local MCP servers ko direct connect karein.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETUP -->
+    <section id="setup">
+      <div class="sec-head">
+        <span class="sec-num dark">SETUP</span>
+        <h2>Use Karne Se Pehle: Plugin Update &amp; Requirements</h2>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Kya-Kya Chahiye</h3>
+          <ul>
+            <li>Koi bhi JetBrains IDE: <strong>IntelliJ IDEA, PyCharm, WebStorm, GoLand, Rider, CLion</strong>, etc.</li>
+            <li>Active <strong>GitHub Copilot</strong> subscription (org policies apply on Business/Enterprise plans).</li>
+            <li>Latest <strong>GitHub Copilot plugin</strong> installed inside IDE.</li>
+            <li>GitHub account signed in (<code>Settings &gt; Tools &gt; GitHub Copilot</code>).</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Plugin Update Kaise Karein</h3>
+          <ol>
+            <li>JetBrains IDE open karein → <code>Settings</code> (macOS: <code>Cmd + ,</code>, Windows: <code>Ctrl + Alt + S</code>).</li>
+            <li>Left sidebar se <strong>Plugins</strong> → <strong>Installed</strong> tab kholein.</li>
+            <li><code>GitHub Copilot</code> search karein → <strong>Update</strong> button par click karein.</li>
+            <li>IDE <strong>Restart</strong> karein — saare naye features load ho jayenge!</li>
+          </ol>
+        </div>
+      </div>
+      <div class="callout tip">
+        <strong>Zaroori Note:</strong> Agar koi Preview option ya org-level setting (jaise Automations / Remote Access / Assisted Approvals) turant na dikhe, to check karein ki plugin latest version par updated hai aur (agar company account hai) to GitHub Org Admin ne policy enable ki hui hai.
+      </div>
+    </section>
+
+    <!-- 01 CRON -->
+    <section id="cron">
+      <div class="sec-head">
+        <span class="sec-num">01</span>
+        <h2>Automations Cron Triggers</h2>
+        <span class="pill blue">Preview</span>
+      </div>
+      <div class="card">
+        <h3>Yah Kya Hota Hai?</h3>
+        <p>Pehle Copilot tasks sirf <strong>manual prompt</strong> ya kisi repository event (jaise PR/Issue) par chalte the. Ab <strong>Cron Triggers (Preview)</strong> ke saath aap ek <strong>cron expression</strong> set karke Copilot background/cloud tasks ko fix time schedule par automatically run kar sakte hain — roz prompt type kiye bina!</p>
+        <div class="flow-4">
+          <div class="step-box"><div class="step-idx">STEP 1</div><div class="step-title">Automations Open</div><div class="step-desc">Copilot Automations panel open karke naya task create karein.</div></div>
+          <div class="step-box"><div class="step-idx">STEP 2</div><div class="step-title">Cron Trigger Chunein</div><div class="step-desc">Manual/Event ki jagah schedule/cron trigger select karein.</div></div>
+          <div class="step-box"><div class="step-idx">STEP 3</div><div class="step-title">Expression &amp; Prompt</div><div class="step-desc">Cron string (<code>0 9 * * 1-5</code>) aur task instruction save karein.</div></div>
+          <div class="step-box"><div class="step-idx">STEP 4</div><div class="step-title">Monitor / Stop Run</div><div class="step-desc">Run Details se status dekhein ya active run turant Stop karein.</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Cron Expression Quick Cheat Sheet (Tap Copy!)</h3>
+        <p style="font-size:13.5px; color:var(--muted);">Format: <code>minute hour day-of-month month day-of-week</code></p>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th>Cron Expression</th><th>Kab Chalega?</th><th>Best Developer Use-Case</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="copy-wrap"><code>0 9 * * 1-5</code><button class="copy-btn" data-copy="0 9 * * 1-5">Copy</button></span></td>
+                <td>Har Mon–Fri subah 9:00 AM</td>
+                <td>Morning PR hygiene check, flaky test triage, open issue summary.</td>
+              </tr>
+              <tr>
+                <td><span class="copy-wrap"><code>0 0 * * *</code><button class="copy-btn" data-copy="0 0 * * *">Copy</button></span></td>
+                <td>Roz raat 12:00 AM</td>
+                <td>Nightly dependency scan, dead-code report, docs sync check.</td>
+              </tr>
+              <tr>
+                <td><span class="copy-wrap"><code>0 18 * * 5</code><button class="copy-btn" data-copy="0 18 * * 5">Copy</button></span></td>
+                <td>Har Friday shaam 6:00 PM</td>
+                <td>Weekly changelog draft, release notes summary, tech-debt audit.</td>
+              </tr>
+              <tr>
+                <td><span class="copy-wrap"><code>0 */6 * * *</code><button class="copy-btn" data-copy="0 */6 * * *">Copy</button></span></td>
+                <td>Har 6 ghante mein</td>
+                <td>Long-running repo cleanup or queued test failure investigation.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout good">
+          <strong>Active Run Ko Stop Kaise Karein:</strong> Agar koi scheduled run pause ya cancel karna ho, to us automation ke <strong>Run Details</strong> view mein jakar <strong>Stop</strong> control par click karein — run turant cancel ho jayega.
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 HANDOFF -->
+    <section id="handoff">
+      <div class="sec-head">
+        <span class="sec-num indigo">02</span>
+        <h2>Inline Chat Handoff — &ldquo;Continue in Chat&rdquo;</h2>
+      </div>
+      <div class="card">
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div class="compare-bad">
+            <h3 style="color:#991B1B;">✕ Pehle</h3>
+            <p style="font-size:14px; color:#7F1D1D;">Quick inline edit karte waqt task bada ho jata tha (multi-file refactor + unit tests), to main Chat kholke context dobara explain karna padta tha — aur unaccepted diff alag reh jata tha.</p>
+          </div>
+          <div class="compare-good">
+            <h3 style="color:#166534;">✓ Ab (Dec 2026 Update)</h3>
+            <p style="font-size:14px; color:#14532D;">Seedha <strong>Continue in Chat</strong> dabayein! Poora inline session — <strong>including unaccepted code changes</strong> — bina loss hue main Copilot Chat panel mein shift ho jata hai aur chat history mein save rehta hai.</p>
+          </div>
+        </div>
+        <h3>Step-by-Step Real Example (<code>AuthService.kt</code>)</h3>
+        <ol>
+          <li>Editor mein kisi file/function ko select karein (example: <code>AuthService.kt</code>).</li>
+          <li>Inline Copilot Chat trigger karke chhota prompt dein: <code>"Add token refresh retry with exponential backoff"</code></li>
+          <li>Jab diff preview aaye (abhi Accept mat karein!), agar extra files ya unit tests chahiyein to <strong>Continue in Chat</strong> click karein.</li>
+          <li>Main <strong>Copilot Chat</strong> panel open hoga — purana prompt, context, aur <strong>unaccepted diff</strong> sab intact milega.</li>
+          <li>Follow-up prompt dein: <code>"Now add unit tests for retry timeout and 401 failure cases."</code></li>
+          <li>Baad mein <strong>Chat History</strong> se purane inline sessions kabhi bhi reopen kar sakte hain!</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 03 MCP -->
+    <section id="mcp">
+      <div class="sec-head">
+        <span class="sec-num green">03</span>
+        <h2>MCP Elicitation Support (Interactive Tool Forms)</h2>
+      </div>
+      <div class="card">
+        <p><strong>MCP (Model Context Protocol)</strong> ek open standard hai jisse Copilot agent external tools, databases, staging APIs, ya internal docs se securely connect karta hai.</p>
+        <p><strong>MCP Elicitation</strong> ka matlab hai: agar kisi MCP server ko tool call chalate waqt beech mein aapse koi extra detail chahiye (target environment, branch name, ya OAuth login), to agent fail hone ke bajaye <strong>chat ke andar hi ek interactive form ya browser link</strong> dikha dega!</p>
+        <div class="code-block"><span class="cm"># Example conversation flow inside Copilot Chat</span>
+<span class="hl">You:</span>   "Deploy preview build and verify health check"
+<span class="hl">MCP:</span>   [Elicitation Form] Select target environment: <span class="ok">staging-eu-1</span> | Run smoke test? <span class="ok">[Yes]</span>
+<span class="hl">You:</span>   (Fill form right inside chat — zero context switching!)
+<span class="ok">Agent:</span> Continues tool execution automatically with your confirmed input ✓</div>
+        <div class="callout warn">
+          <strong>Security Tip:</strong> Kisi bhi MCP form ya browser link par sensitive token, production secret, ya password submit karne se pehle hamesha verify karein ki woh server aapka trusted/configured MCP server hai.
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 APPROVALS + 05 BONUS -->
+    <section id="approvals">
+      <div class="sec-head">
+        <span class="sec-num green">04</span>
+        <h2>Assisted Approvals &amp; Tool Review Controls</h2>
+        <span class="pill">GA ✓</span>
+      </div>
+      <div class="card">
+        <p><strong>Assisted Approvals</strong> ab <strong>GA (General Availability)</strong> mein hai — background model automatically check karta hai ki tool call <strong>low-risk</strong> hai ya nahi (kam interruptions!), jabki risky actions hamesha explicit approval maangengi.</p>
+        <div class="grid-3" style="margin-top:12px;">
+          <div class="btn-preview">
+            <span class="btn-chip approve">Approve</span>
+            <p style="font-size:13.5px; color:var(--muted);">Jab command safe aur exact wahi ho jo aap chahte hain. Agent turant execute karke aage badhega.</p>
+          </div>
+          <div class="btn-preview">
+            <span class="btn-chip comment">Comment</span>
+            <p style="font-size:13.5px; color:var(--muted);"><strong>New!</strong> Request ko <strong>decline karein + feedback dein</strong> (e.g., <em>&ldquo;Use npm instead of yarn&rdquo;</em>) taaki agent adjust ho.</p>
+          </div>
+          <div class="btn-preview">
+            <span class="btn-chip copy">Copy Command</span>
+            <p style="font-size:13.5px; color:var(--muted);"><strong>New!</strong> Exact command copy karke terminal mein dhyan se inspect karein ya manually run karein.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Bi-Directional Remote Sessions</h3>
+          <p style="font-size:14px;">Connected remote environment mein directly chat session open kar sakte hain (agar permitted ho), aur <strong>Remote Access</strong> enable hone par doosre Copilot clients aapke computer par sessions create kar sakte hain.</p>
+          <div class="callout warn" style="font-size:13px;">
+            <strong>Security Check:</strong> Remote Access on karne par <code>Allow creating new sessions</code> <strong>by default ON</strong> rehta hai. Zaroorat na ho to off kar dein.
+          </div>
+        </div>
+        <div class="card">
+          <h3>Proxy Exclusions (<code>No proxy for</code>)</h3>
+          <p style="font-size:14px;">Corporate HTTP proxy ke peeche local MCP server ya internal host connect nahi ho raha?</p>
+          <p style="font-size:14px;"><strong>Exact Setting Path:</strong><br /><code>Settings &gt; GitHub Copilot &gt; Network &gt; No proxy for</code></p>
+          <p style="font-size:13px; color:var(--muted);">Yahan internal hosts add karein taaki woh proxy bypass karke direct connect hon.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Q&A -->
+    <section id="qa">
+      <div class="sec-head">
+        <span class="sec-num">Q&amp;A</span>
+        <h2>Aapke Common Sawaalon Ke Seedhe Jawab</h2>
+      </div>
+      <div class="grid-2">
+        <div class="qa-card">
+          <span class="qa-tag">Plan / Pricing</span>
+          <div class="faq-q">1. Kya yeh update Free plan pe milega?</div>
+          <div class="faq-a">GitHub Copilot plugin saare JetBrains IDEs ke liye available hai, lekin kuch features (cloud Automations / Preview tools) aapke Copilot tier aur org admin policy pe depend karte hain. Apne GitHub plan settings mein check kar lein.</div>
+        </div>
+        <div class="qa-card">
+          <span class="qa-tag indigo">VS Code</span>
+          <div class="faq-q">2. Main VS Code use karta hoon — kya mujhe milega?</div>
+          <div class="faq-a">Yeh specific Dec 24 changelog <strong>GitHub Copilot for JetBrains</strong> plugin ke liye hai. VS Code mein Copilot ke alag updates aate rehte hain — official GitHub Changelog pe apna IDE filter karke check karein.</div>
+        </div>
+        <div class="qa-card">
+          <span class="qa-tag">Supported IDEs</span>
+          <div class="faq-q">3. PyCharm / WebStorm / GoLand mein chalega?</div>
+          <div class="faq-a">Haan bilkul! Yeh update GitHub Copilot for JetBrains plugin ka hai — IntelliJ IDEA, PyCharm, WebStorm, GoLand, Rider, CLion jaise JetBrains IDEs mein plugin update + restart karke use kar sakte hain.</div>
+        </div>
+        <div class="qa-card">
+          <span class="qa-tag amber">Cron Schedule</span>
+          <div class="faq-q">4. Cron job ke liye laptop hamesha ON rakhna padega?</div>
+          <div class="faq-a">Copilot Automations scheduled tasks cloud-agent workflows pe chalte hain (repo access aur eligible plan ke saath). Aap JetBrains se schedule manage karke Run Details se status dekh ya active run Stop kar sakte hain.</div>
+        </div>
+        <div class="qa-card">
+          <span class="qa-tag">Inline Handoff</span>
+          <div class="faq-q">5. Continue in Chat pe mera code save rahega?</div>
+          <div class="faq-a">Haan! Inline Chat se <strong>Continue in Chat</strong> click karne par poora conversation + <strong>unaccepted code changes (diff)</strong> dono main Copilot Chat mein move hote hain aur Chat History mein save rehte hain.</div>
+        </div>
+        <div class="qa-card">
+          <span class="qa-tag green">MCP Basics</span>
+          <div class="faq-q">6. MCP server kya hota hai? Easy example do!</div>
+          <div class="faq-a">MCP ko AI ka &ldquo;USB-C port&rdquo; samjhein — isse Copilot external tools, APIs ya docs se connect hota hai. <strong>Elicitation</strong> ka matlab zaroorat padne par woh chat ke andar hi form/link se input maang leta hai!</div>
+        </div>
+        <div class="qa-card">
+          <span class="qa-tag green">Safety</span>
+          <div class="faq-q">7. Assisted Approvals on karne se kuch delete ho jayega?</div>
+          <div class="faq-a">Nahi! Assisted Approvals sirf <strong>low-risk</strong> tool calls auto-evaluate karta hai. Risky commands pe approval prompt aayega — aur aap <strong>Comment</strong> ya <strong>Copy Command</strong> se control rakh sakte hain.</div>
+        </div>
+        <div class="qa-card">
+          <span class="qa-tag amber">Basics</span>
+          <div class="faq-q">8. Preview vs GA mein kya difference hota hai?</div>
+          <div class="faq-a"><strong>Preview</strong> = early testing release (future updates mein UI/behavior refine ho sakta hai). <strong>GA (General Availability)</strong> = stable, production-ready feature.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ISSUES & FIXES -->
+    <section id="fixes">
+      <div class="sec-head">
+        <span class="sec-num red">FIX</span>
+        <h2>Common Issues &amp; Step-by-Step Solutions</h2>
+      </div>
+      <div class="card">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:24%;">Issue / Symptom</th>
+                <th style="width:22%;">Possible Cause</th>
+                <th>Step-by-Step Solution</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. Naye features / Cron Triggers nahi dikh rahe</strong></td>
+                <td>Purana plugin version, IDE restart missing, ya org Preview policy off.</td>
+                <td><code>Settings &gt; Plugins &gt; Installed</code> se GitHub Copilot update karke IDE restart karein. Business/Enterprise users apne GitHub Org Admin se Preview/Automations policy enable karwayein.</td>
+              </tr>
+              <tr>
+                <td><strong>2. Cron task expected time pe run nahi hua</strong></td>
+                <td>Wrong 5-field cron syntax ya <strong>UTC vs IST</strong> timezone mismatch (IST = UTC + 5:30).</td>
+                <td>Cron fields verify karein: <code>min hour day month weekday</code> (e.g., <code>0 9 * * 1-5</code>). Timezone check karke UTC/local offset adjust karein.</td>
+              </tr>
+              <tr>
+                <td><strong>3. Scheduled run galat changes bana raha hai</strong></td>
+                <td>Vague prompt instruction ya broad scope task.</td>
+                <td>Automation ke <strong>Run Details</strong> view mein jakar <strong>Stop</strong> dabayein. Prompt ko specific banayein (exact folder, branch, ya read-only report mode).</td>
+              </tr>
+              <tr>
+                <td><strong>4. Inline diff gayab ho gaya lag raha hai</strong></td>
+                <td>Unaccepted edit accept/discard hone ke baad handoff try kiya, ya session close ho gaya.</td>
+                <td>Diff dikhte waqt <em>pehle</em> <strong>Continue in Chat</strong> click karein (Accept mat dabayein). Purane inline conversations ke liye <strong>Chat History</strong> panel check karein.</td>
+              </tr>
+              <tr>
+                <td><strong>5. Local MCP server timeout / connect fail</strong></td>
+                <td>Office / corporate HTTP proxy local host traffic block kar raha hai.</td>
+                <td><code>Settings &gt; GitHub Copilot &gt; Network &gt; No proxy for</code> open karke apne internal host / local MCP server ka address add karein.</td>
+              </tr>
+              <tr>
+                <td><strong>6. Agent baar-baar permission maang raha hai ya galat command de raha hai</strong></td>
+                <td>Command higher-risk classified hai ya agent ko context missing hai.</td>
+                <td>Risky/unwanted command par <strong>Comment</strong> click karke decline + feedback dein (e.g., <em>&ldquo;Use pytest instead&rdquo;</em>) ya <strong>Copy Command</strong> se terminal mein check karein.</td>
+              </tr>
+              <tr>
+                <td><strong>7. External client se unwanted remote session start ho gaya</strong></td>
+                <td>Remote Access on karne pe <code>Allow creating new sessions</code> default ON rehta hai.</td>
+                <td>Turant Copilot Remote Access settings kholein aur <strong>Allow creating new sessions</strong> toggle <strong>OFF</strong> kar dein.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="qa-card">
+          <div class="faq-q">&ldquo;Option show nahi ho raha&rdquo;</div>
+          <div class="faq-a">Plugins se Copilot update + IDE restart karein. Company account hai to Org Admin se Preview/Automations policy check karwayein.</div>
+        </div>
+        <div class="qa-card">
+          <div class="faq-q">&ldquo;MCP server timeout / failed&rdquo;</div>
+          <div class="faq-a"><code>Settings &gt; GitHub Copilot &gt; Network &gt; No proxy for</code> mein apna internal host/local MCP server add karke retry karein.</div>
+        </div>
+        <div class="qa-card">
+          <div class="faq-q">&ldquo;Cron time galat chal raha hai&rdquo;</div>
+          <div class="faq-a">UTC vs IST (UTC + 5:30) check karein aur 5-field format verify karein: <code>min hour day month weekday</code>. Active run ho to Run Details se Stop karein.</div>
+        </div>
+        <div class="qa-card">
+          <div class="faq-q">&ldquo;Agent risky command chala de to?&rdquo;</div>
+          <div class="faq-a">Risky calls pe approval prompt hamesha aata hai — <strong>Comment</strong> dabake reason likhein ya <strong>Copy Command</strong> se pehle terminal mein inspect karein!</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GLOSSARY + CHECKLIST + SOURCES -->
+    <section id="glossary">
+      <div class="sec-head">
+        <span class="sec-num indigo">GLOSS</span>
+        <h2>Beginner Quick Glossary &amp; Checklist</h2>
+      </div>
+      <div class="card">
+        <div class="grid-2">
+          <div class="gloss-item"><strong>Cron Expression:</strong> 5-part time code (<code>0 9 * * 1-5</code>) jo batata hai automated job kab chalegi.</div>
+          <div class="gloss-item"><strong>MCP (Model Context Protocol):</strong> Open standard jo Copilot agent ko external tools, APIs aur docs se connect karta hai.</div>
+          <div class="gloss-item"><strong>Elicitation:</strong> Tool run ke beech mein server ka chat ke andar hi interactive form ya browser link se input maangna.</div>
+          <div class="gloss-item"><strong>Inline Diff (Unaccepted):</strong> Editor ke andar AI ke suggested code changes jinhe abhi Accept ya Reject nahi kiya hai.</div>
+          <div class="gloss-item"><strong>Preview vs GA:</strong> Preview = early testing feature; GA = stable, production-ready release.</div>
+          <div class="gloss-item"><strong>No proxy for:</strong> Network bypass list jisse corporate proxy ke bajaye local/internal hosts direct connect hote hain.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>5-Minute Interactive Action Checklist</h3>
+        <div class="check-list" id="checklist">
+          <label class="check-item"><input type="checkbox" data-key="s1" /><span><strong>Step 1:</strong> JetBrains IDE mein GitHub Copilot plugin latest version par update + restart karein.</span></label>
+          <label class="check-item"><input type="checkbox" data-key="s2" /><span><strong>Step 2:</strong> Ek safe weekday cron test try karein (<code>0 9 * * 1-5</code>) aur Run Details mein Stop option dekh lein.</span></label>
+          <label class="check-item"><input type="checkbox" data-key="s3" /><span><strong>Step 3:</strong> Kisi file par Inline Chat run karein aur <strong>Continue in Chat</strong> se history + unaccepted diff handoff test karein.</span></label>
+          <label class="check-item"><input type="checkbox" data-key="s4" /><span><strong>Step 4:</strong> Agent mode mein <strong>Comment</strong> aur <strong>Copy Command</strong> try karein, aur proxy users apna <code>No proxy for</code> host set karein.</span></label>
+          <label class="check-item"><input type="checkbox" data-key="s5" /><span><strong>Step 5:</strong> Remote Access setting review karein — zaroorat na ho to <code>Allow creating new sessions</code> off rakhein.</span></label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Official Documentation &amp; Verified Sources</h3>
+        <ul>
+          <li>
+            <strong>GitHub Changelog (Dec 24, 2026):</strong> Automations cron trigger and more in Copilot for JetBrains<br />
+            <a href="https://blog.github.com/changelog/2026-12-24-automations-cron-trigger-and-more-in-copilot-for-jetbrains/" target="_blank" rel="noopener" style="color:var(--blue); word-break:break-all;">https://blog.github.com/changelog/2026-12-24-automations-cron-trigger-and-more-in-copilot-for-jetbrains/</a>
+          </li>
+          <li style="margin-top:8px;">
+            <strong>GitHub Copilot Official Docs:</strong><br />
+            <a href="https://docs.github.com/copilot" target="_blank" rel="noopener" style="color:var(--blue);">https://docs.github.com/copilot</a>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <a class="footer-link" href="https://github.com/theinfinitetech/Jeet-Tech-AI-Tuts" target="_blank" rel="noopener">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0A84FF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M14.8 9.2a4 4 0 1 0 0 5.6"/></svg>
+        <span>Jitendra Sharma</span>
+        <span class="link-pill">GitHub</span>
+      </a>
+      <div>GitHub Copilot JetBrains Guide 2026</div>
+      <div class="footer-right">
+        <span>Made with Love</span>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="#FF453A"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    // Copy buttons for cron expressions
+    document.querySelectorAll(".copy-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const val = btn.getAttribute("data-copy");
+        try {
+          await navigator.clipboard.writeText(val);
+          const old = btn.textContent;
+          btn.textContent = "Copied!";
+          setTimeout(() => (btn.textContent = old), 1400);
+        } catch {
+          btn.textContent = val;
+        }
+      });
+    });
+
+    // Interactive checklist persisted in localStorage
+    const storeKey = "gh-copilot-jb-guide-2026-checks";
+    const saved = JSON.parse(localStorage.getItem(storeKey) || "{}");
+    document.querySelectorAll('#checklist input[type="checkbox"]').forEach((cb) => {
+      const k = cb.dataset.key;
+      if (saved[k]) {
+        cb.checked = true;
+        cb.closest(".check-item").classList.add("done");
+      }
+      cb.addEventListener("change", () => {
+        saved[k] = cb.checked;
+        cb.closest(".check-item").classList.toggle("done", cb.checked);
+        localStorage.setItem(storeKey, JSON.stringify(saved));
+      });
+    });
+  </script>
+</body>
+</html>
